@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Waste-to-Power - Power Estimation</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="page-wrapper pe-page">
+  <header class="top-header">
+    <h1 class="project-title">Power Estimation Console</h1>
+    <p class="project-subtitle">
+      Estimate total energy output for a waste batch using trained ML model
+    </p>
+  </header>
+
+  <section class="pe-layout">
+    <!-- Left: Input form -->
+    <div class="pe-card pe-form-card">
+      <h2>Enter Batch Parameters</h2>
+
+      <div class="pe-field">
+        <label for="pe-waste-kg">Waste weight (kg)</label>
+        <input type="number" step="0.01" id="pe-waste-kg" placeholder="e.g., 3.5">
+      </div>
+
+      <div class="pe-field">
+        <label for="pe-avg-temp">Average combustion temperature (°C)</label>
+        <input type="number" step="0.1" id="pe-avg-temp" placeholder="e.g., 95">
+      </div>
+
+      <div class="pe-field">
+        <label for="pe-avg-humidity">Average humidity (%)</label>
+        <input type="number" step="0.1" id="pe-avg-humidity" placeholder="e.g., 45">
+      </div>
+
+      <div class="pe-field">
+        <label for="pe-waste-type">Waste type</label>
+        <select id="pe-waste-type">
+          <option value="dry">Dry mixed waste</option>
+          <option value="organic">Organic / food waste</option>
+          <option value="plastic">Plastic waste</option>
+          <option value="paper">Paper / cardboard</option>
+          <option value="wet">Wet mixed waste</option>
+        </select>
+      </div>
+
+      <button id="pe-submit-btn" class="pe-submit">Estimate Energy</button>
+
+      <p class="pe-hint">
+        Tip: Higher plastic and dry waste with optimal temperature (around 100 °C) generally produce more energy.
+      </p>
+    </div>
+
+    <!-- Right: Result card -->
+    <div class="pe-card pe-result-card">
+      <h2>Predicted Energy Output</h2>
+
+      <div class="pe-result-main">
+        <span id="pe-result-value">--</span>
+        <span class="unit">kWh</span>
+      </div>
+
+      <p id="pe-result-note" class="pe-result-note">
+        Fill the form and click "Estimate Energy" to see the predicted batch energy.
+      </p>
+
+      <div class="pe-meta">
+        <p id="pe-meta-summary">No estimation yet.</p>
+      </div>
+    </div>
+  </section>
+
+<footer class="pe-footer">
+  <a href="{{ url_for('index') }}" class="pe-back-btn">
+    ← Back to live monitoring dashboard
+  </a>
+</footer>
+
+</div>
+
+<script>
+async function estimatePowerOnce() {
+  const waste_kg = parseFloat(document.getElementById("pe-waste-kg").value || "0");
+  const avg_temp_c = parseFloat(document.getElementById("pe-avg-temp").value || "0");
+  const avg_humidity = parseFloat(document.getElementById("pe-avg-humidity").value || "0");
+  const waste_type = document.getElementById("pe-waste-type").value || "dry";
+
+  const resultValueEl = document.getElementById("pe-result-value");
+  const resultNoteEl = document.getElementById("pe-result-note");
+  const metaSummaryEl = document.getElementById("pe-meta-summary");
+
+  if (!waste_kg || !avg_temp_c || !avg_humidity) {
+    resultNoteEl.textContent = "Please enter all values with valid numbers.";
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/power-estimate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        waste_kg,
+        avg_temp_c,
+        avg_humidity,
+        waste_type
+      })
+    });
+    const data = await res.json();
+
+    if (data.estimated_energy_kwh !== undefined) {
+      const val = data.estimated_energy_kwh;
+      resultValueEl.textContent = val.toFixed(3);
+      resultNoteEl.textContent = "Estimated energy for this batch based on current model.";
+      metaSummaryEl.textContent =
+        `Waste: ${waste_kg.toFixed(2)} kg • Temp: ${avg_temp_c.toFixed(1)} °C • Humidity: ${avg_humidity.toFixed(1)} % • Type: ${waste_type}`;
+    } else {
+      resultNoteEl.textContent = "Unable to estimate energy. Please try again.";
+    }
+  } catch (err) {
+    console.error("Error estimating power:", err);
+    resultNoteEl.textContent = "Error contacting server. Please check backend.";
+  }
+}
+
+window.onload = () => {
+  const btn = document.getElementById("pe-submit-btn");
+  if (btn) {
+    btn.addEventListener("click", estimatePowerOnce);
+  }
+};
+</script>
+
+</body>
+</html>

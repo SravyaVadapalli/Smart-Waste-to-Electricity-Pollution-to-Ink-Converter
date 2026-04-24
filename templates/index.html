@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Waste-to-Power Monitoring Dashboard</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="page-wrapper">
+  <!-- Title -->
+  <header class="top-header">
+    <h1 class="project-title">Waste‑to‑Power Generation Monitoring System</h1>
+    <p class="project-subtitle">Real‑time waste utilization, safety alerts, and energy estimation</p>
+  </header>
+
+  <!-- Sensor cards -->
+  <section class="cards-section">
+    <div class="sensor-card" id="card-waste">
+      <h3>Waste Load</h3>
+      <p class="card-label">Current waste in chamber</p>
+      <p class="card-value"><span id="waste-value">--</span> <span class="unit">grams</span></p>
+    </div>
+
+    <div class="sensor-card" id="card-temp">
+      <h3>Temperature</h3>
+      <p class="card-label">Combustion chamber</p>
+      <p class="card-value"><span id="temp-value">--</span> <span class="unit">°C</span></p>
+    </div>
+
+    <div class="sensor-card" id="card-humidity">
+      <h3>Humidity</h3>
+      <p class="card-label">Chamber humidity</p>
+      <p class="card-value"><span id="humidity-value">--</span> <span class="unit">%</span></p>
+    </div>
+
+    <div class="sensor-card" id="card-light">
+      <h3>Light Intensity</h3>
+      <p class="card-label">Heating panel intensity</p>
+      <p class="card-value"><span id="light-value">--</span></p>
+    </div>
+
+    <div class="sensor-card" id="card-voltage">
+      <h3>Power Output</h3>
+      <p class="card-label">Output power</p>
+      <p class="card-value"><span id="voltage-value">--</span> <span class="unit">Watts</span></p>
+    </div>
+  </section>
+
+  <!-- Alert card -->
+  <section class="alert-section">
+    <div class="alert-card" id="alert-card">
+      <h2>Safety Alert Status</h2>
+      <p id="alert-status-text" class="alert-status">Waiting for data...</p>
+      <p id="alert-message-text" class="alert-message"></p>
+    </div>
+  </section>
+
+  <!-- Graph section -->
+  <section class="graph-section">
+    <header class="section-header">
+      <h2>Graphical Representation of Sensor Values</h2>
+    </header>
+
+    <div class="graphs-grid">
+      <div class="graph-card">
+        <h3>Temperature (°C)</h3>
+        <canvas id="tempChart"></canvas>
+      </div>
+      <div class="graph-card">
+        <h3>Voltage (V)</h3>
+        <canvas id="voltChart"></canvas>
+      </div>
+      <div class="graph-card">
+        <h3>Humidity (%)</h3>
+        <canvas id="humChart"></canvas>
+      </div>
+      <div class="graph-card">
+        <h3>Light Intensity</h3>
+        <canvas id="lightChart"></canvas>
+      </div>
+    </div>
+  </section>
+    <!-- History & Filters panel -->
+  <section class="history-section">
+    <div class="history-card">
+      <div class="history-header">
+        <h2>History & Filters</h2>
+        <p>View past sensor data by date range and sensor type.</p>
+      </div>
+
+      <div class="history-filters">
+        <div class="hf-field">
+          <label for="hf-start">Start date</label>
+          <input type="date" id="hf-start">
+        </div>
+        <div class="hf-field">
+          <label for="hf-end">End date</label>
+          <input type="date" id="hf-end">
+        </div>
+        <div class="hf-field">
+          <label for="hf-sensor">Sensor</label>
+          <select id="hf-sensor">
+            <option value="all">All sensors</option>
+            <option value="waste_kg">Waste (kg)</option>
+            <option value="temp_c">Temperature (°C)</option>
+            <option value="humidity_pct">Humidity (%)</option>
+            <option value="light_intensity">Light intensity</option>
+            <option value="voltage_v">Voltage (V)</option>
+          </select>
+        </div>
+        <button id="hf-apply-btn" class="hf-apply">Apply Filters</button>
+      </div>
+
+      <div class="history-table-wrapper">
+        <table class="history-table">
+          <thead>
+            <tr id="hf-header-row">
+              <!-- filled by JS based on sensor selection -->
+            </tr>
+          </thead>
+          <tbody id="hf-body">
+            <!-- rows inserted by JS -->
+          </tbody>
+        </table>
+        <p class="history-note" id="hf-note">No filters applied yet.</p>
+      </div>
+    </div>
+  </section>
+<!-- Power estimation card -->
+  <section class="power-section">
+    <div class="power-card">
+      <h2>Estimated Energy Output</h2>
+      <p class="power-value">
+        <span id="energy-value">--</span>
+        <span class="unit">kWh</span>
+      </p>
+      <p class="power-note">
+        Based on current waste load inside the chamber.
+      </p>
+    </div>
+  </section>
+</div>
+<button id="manual-push-btn">Manual Push Test Value</button>
+</div>
+<!-- NEW: Power estimation page button (bottom-left) -->
+<a id="power-page-btn" href="{{ url_for('power_estimation_page') }}" target="_blank">
+  Power Estimation
+</a>
+
+<script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>
